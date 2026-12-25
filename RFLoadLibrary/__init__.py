@@ -2,7 +2,7 @@
 import argparse
 from .dashboard import serve
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 def parse_plan(plan, users, duration):
     """'2:10,5:10' -> [[2, 10.0], [5, 10.0]] ; sinon un seul palier users/duration."""
