@@ -1,0 +1,21 @@
+PROPRIETARY SOFTWARE LICENSE
+
+Copyright (c) 2026 Anass ECHBERAAL. All rights reserved.
+
+RFLoadLibrary is proprietary software.
+
+The source code and binary distributions of RFLoadLibrary are protected by copyright.
+
+No permission is granted to any person or organization to:
+- Copy or redistribute this software.
+- Modify or create derivative works.
+- Sell, sublicense, or commercially redistribute the software.
+- Use this software outside the scope of a separate written authorization.
+
+Any use, reproduction, modification, or redistribution requires prior written permission from the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+All rights reserved.
+
+Copyright holder: echberaal
