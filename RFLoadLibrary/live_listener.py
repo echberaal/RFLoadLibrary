@@ -5,6 +5,21 @@ import websocket  # installé avec selenium (websocket-client)
 from robot.libraries.BuiltIn import BuiltIn
 
 ROBOT_LISTENER_API_VERSION = 2
+
+def force_headless():
+    """Aucune fenêtre Chrome, même si le test ne demande pas le headless."""
+    from selenium import webdriver
+    original = webdriver.Chrome.__init__
+    def init(self, options=None, *args, **kwargs):
+        options = options or webdriver.ChromeOptions()
+        for arg in ("--headless=new", "--window-size=1280,720"):
+            if not any(a.startswith(arg.split("=")[0]) for a in options.arguments):
+                options.add_argument(arg)
+        original(self, options, *args, **kwargs)
+    webdriver.Chrome.__init__ = init
+
+if os.environ.get("RFLOAD_HEADLESS", "1") == "1":
+    force_headless()
 DIR, VU = Path(os.environ.get("LIVE_DIR", ".")), os.environ.get("LIVE_VU", "1")
 session = None
 

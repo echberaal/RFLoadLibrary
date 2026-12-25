@@ -16,14 +16,19 @@ class RFLoadLibrary:
 
     def run_load_test(self, test: str, users: int = 1, duration: float = 1, plan: str = "",
                       rate: float = 1, port: int = 8089, open_browser: bool = True,
-                      max_error_rate: float = 0):
+                      max_error_rate: float = 0, autostart: bool = False,
+                      headless: bool = True):
         """Exécute ``test`` en parallèle avec le dashboard sur localhost.
+
+        ``autostart=False`` : les paliers restent modifiables, clic sur Start pour lancer,
+        puis bouton Quitter pour terminer le keyword.
 
         ``duration`` en minutes. ``plan`` (users:minutes) remplace users et duration.
         Échoue si le % d'erreur dépasse ``max_error_rate``.
         """
         passed, failed = serve(test, parse_plan(plan, users, duration), rate, port,
-                               open_browser=open_browser)
+                               autostart=autostart, open_browser=open_browser,
+                               keep_open=not autostart, headless=headless)
         total = passed + failed
         if not total:
             raise AssertionError("Aucune itération exécutée")
@@ -44,4 +49,4 @@ def main():
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
     serve(a.test, parse_plan(a.plan, a.users, a.duration), a.rate, a.port,
-          autostart=a.autostart, open_browser=not a.no_browser, keep_open=True)
+          autostart=a.autostart, open_browser=not a.no_browser)

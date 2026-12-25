@@ -192,6 +192,7 @@ figcaption span:last-child{font:700 13px Helvetica,Arial,sans-serif}
 <header class="card"><h1>RF Load</h1><span id="name">Prêt</span><i id="ring" data-p="0%"></i><b id="time">00:00:00</b>
 <div class="ctl"><input id="test" value="Tests/Main.robot" aria-label="Test"><label>VU/s <input id="rate" type="number" value="1" style="width:60px"></label>
 <a class="btn" href="/download"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg> Télécharger le log</a>
+<button class="round" onclick="if(!this.dataset.sure){this.dataset.sure=1;this.style.background='var(--ko)';this.title='Cliquer encore pour quitter';return}post('/quit')" title="Quitter le dashboard" aria-label="Quitter le dashboard">⏻</button>
 <button id="start" class="round" onclick="go()" title="Démarrer" aria-label="Démarrer"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><button id="stop" class="round" onclick="halt()" title="Arrêter" aria-label="Arrêter" disabled><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></button></div></header>
 <div id="work"><main><nav class="tabs"><button id="t0" class="on" onclick="tab(0)">Écrans</button><button id="t1" onclick="tab(1)">Métriques</button><button id="t2" onclick="tab(2)">Erreurs</button></nav>
 <section id="errors" class="card" hidden></section>
@@ -330,6 +331,8 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.headers.get("Content-Type") != "application/json": return self.send(b"", code=415)
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/quit":
+            quit_event.set(); stop.set(); return self.send(b"{}")
         if self.path == "/stop":
             if stop.is_set(): kill.set()  # 2e clic = arrêt forcé
             stop.set(); return self.send(b"{}")
@@ -343,9 +346,13 @@ def render():
                 .replace('value="1" style="width:60px"', f'value="{CFG["rate"]}" style="width:60px"')
                 .replace("addStage(2,10);addStage(5,10);addStage(10,10);", stages))
 
-def serve(test, plan, rate=1, port=8089, autostart=True, open_browser=True, keep_open=False):
+quit_event = threading.Event()
+
+def serve(test, plan, rate=1, port=8089, autostart=False, open_browser=True, keep_open=True, headless=True):
     """Démarre le dashboard ; retourne (pass, fail)."""
     CFG.update(test=test, plan=plan, rate=rate)
+    os.environ["RFLOAD_HEADLESS"] = "1" if headless else "0"
+    quit_event.clear(); previous = S["start"]
     httpd = ThreadingHTTPServer(("127.0.0.1", port), H)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://localhost:{port}"
@@ -354,10 +361,14 @@ def serve(test, plan, rate=1, port=8089, autostart=True, open_browser=True, keep
     try:
         if autostart and not start({"test": test, "plan": plan, "rate": rate}):
             raise ValueError(f"Paramètres ou fichier invalides : {test}")
-        while keep_open or S["running"]:
+        while True:  # fin : bouton Quitter, ou fin du run si keep_open est faux
             time.sleep(0.5)
-    except KeyboardInterrupt:
+            done = S["start"] != previous and not S["running"]
+            if not S["running"] and (quit_event.is_set() or (done and not keep_open)):
+                break
+    except BaseException:  # Ctrl+C (Robot lève sa propre exception)
         stop.set(); kill.set()
+        raise
     finally:
         while S["running"] and stop.is_set(): time.sleep(0.2)
         httpd.shutdown(); httpd.server_close()
