@@ -1,17 +1,21 @@
 # RFLoadLibrary
 
-**Browser Load Testing Library for Robot Framework**
+**Browser-Based Load Testing Library for Robot Framework**
 
-RFLoadLibrary is a Robot Framework library designed to execute browser-based load tests using Selenium. It allows you to simulate multiple virtual users, define progressive load plans, and monitor test execution through a live dashboard.
+RFLoadLibrary is a Robot Framework library designed to execute browser-based load tests using Selenium. It allows you to simulate multiple virtual users, define progressive load plans, and monitor test execution through an interactive real-time dashboard.
 
 ## Features
 
 - Browser-based load testing with Selenium.
-- Multiple virtual users.
+- Multiple concurrent virtual users.
 - Progressive load testing plans.
 - Configurable execution rate.
-- Live monitoring dashboard.
-- Execution metrics and reports.
+- Interactive real-time dashboard.
+- Live execution monitoring and statistics.
+- Test success and failure tracking.
+- Configurable maximum error rate.
+- Headless and headed browser execution.
+- Customizable dashboard language.
 - Integration with Robot Framework.
 
 ## Requirements
@@ -29,7 +33,7 @@ Install RFLoadLibrary using pip:
 pip install robotframework-rfload
 ```
 
-Check that the library is installed:
+Verify the installation:
 
 ```bash
 python -c "import RFLoadLibrary; print('RFLoadLibrary installed successfully')"
@@ -57,21 +61,16 @@ This test will be used as the workload executed by the virtual users.
 
 ### 2. Create your load test
 
-Create another file named `load.robot`:
+Create a file named `load.robot`:
 
 ```robot
 *** Settings ***
 Library    RFLoadLibrary
 
 *** Test Cases ***
-Run Browser Load Test
+My Journey Load Test
     Run Load Test
     ...    test=main.robot
-    ...    users=10
-    ...    duration=60
-    ...    rate=1
-    ...    port=8089
-    ...    open_browser=True
 ```
 
 ### 3. Run the load test
@@ -82,13 +81,185 @@ Execute the test with:
 python -m robot load.robot
 ```
 
-RFLoadLibrary will start the load test and provide a live dashboard.
+RFLoadLibrary will execute the workload and provide an interactive dashboard.
 
 Open the dashboard in your browser:
 
 ```text
 http://localhost:8089
 ```
+
+## Run Load Test - Keyword Documentation
+
+The `Run Load Test` keyword is the main entry point of RFLoadLibrary.
+
+It executes a Robot Framework test in parallel using multiple browser instances while providing a live dashboard to monitor the execution.
+
+### Syntax
+
+```robot
+Run Load Test
+...    test=<test_file>
+...    users=<number_of_users>
+...    duration=<duration_in_minutes>
+...    plan=<load_plan>
+...    rate=<execution_rate>
+...    port=<dashboard_port>
+...    open_browser=<True|False>
+...    max_error_rate=<percentage>
+...    autostart=<True|False>
+...    headless=<True|False>
+...    language=<language_code>
+```
+
+### Arguments
+
+| Argument | Type | Default | Description |
+|---|---|---|---|
+| `test` | String | Required | Robot Framework test file to execute as the workload. |
+| `users` | Integer | `1` | Number of virtual users to simulate concurrently. |
+| `duration` | Float | `1` | Test duration in minutes. |
+| `plan` | String | `""` | Progressive load plan. Defines multiple user/duration stages. When specified, it replaces `users` and `duration`. |
+| `rate` | Float | `1` | Configures the execution rate of the load test. |
+| `port` | Integer | `8089` | Port used by the monitoring dashboard. |
+| `open_browser` | Boolean | `True` | Automatically opens the dashboard in the default browser. |
+| `max_error_rate` | Float | `0` | Maximum allowed error rate in percentage. The execution fails if the error rate exceeds this threshold. |
+| `autostart` | Boolean | `False` | Automatically starts the load test. When disabled, the load stages remain editable until Start is clicked in the dashboard. |
+| `headless` | Boolean | `True` | Runs browser instances without displaying their graphical interfaces. |
+| `language` | String | `"en"` | Sets the dashboard language. |
+
+### Argument Details
+
+#### `test`
+
+Specifies the Robot Framework file containing the test scenario to execute.
+
+```robot
+test=main.robot
+```
+
+#### `users`
+
+Defines the number of concurrent virtual users.
+
+```robot
+users=10
+```
+
+#### `duration`
+
+Defines the execution duration in minutes.
+
+```robot
+duration=60
+```
+
+For example, `duration=60` means the load test is configured for 60 minutes.
+
+#### `plan`
+
+Defines a progressive load test using the following format:
+
+```text
+users:minutes,users:minutes,...
+```
+
+Example:
+
+```robot
+plan=5:2,10:5,20:10,30:5
+```
+
+This defines four load stages:
+
+| Stage | Virtual Users | Duration |
+|---|---:|---:|
+| 1 | 5 | 2 minutes |
+| 2 | 10 | 5 minutes |
+| 3 | 20 | 10 minutes |
+| 4 | 30 | 5 minutes |
+
+When `plan` is provided, the `users` and `duration` arguments are ignored.
+
+#### `rate`
+
+Configures the execution rate.
+
+```robot
+rate=1
+```
+
+#### `port`
+
+Defines the local port used by the dashboard.
+
+```robot
+port=8089
+```
+
+Dashboard URL:
+
+```text
+http://localhost:8089
+```
+
+#### `open_browser`
+
+Controls whether the dashboard is automatically opened in the default browser.
+
+```robot
+open_browser=True
+```
+
+Set to `False` to prevent automatic browser opening.
+
+#### `max_error_rate`
+
+Defines the maximum acceptable error rate as a percentage.
+
+```robot
+max_error_rate=5
+```
+
+For example, with `max_error_rate=5`, the test fails if the measured error rate exceeds 5%.
+
+#### `autostart`
+
+Controls how the load test starts.
+
+```robot
+autostart=False
+```
+
+When set to `False`:
+
+- The dashboard starts without automatically executing the load test.
+- Load stages remain editable.
+- Click **Start** to begin the execution.
+- Click **Quit** to terminate the keyword.
+
+When set to `True`, the load test starts automatically.
+
+#### `headless`
+
+Controls browser visibility during execution.
+
+```robot
+headless=True
+```
+
+- `True`: Runs browsers in headless mode.
+- `False`: Displays browser windows during execution.
+
+#### `language`
+
+Defines the dashboard interface language.
+
+```robot
+language=en
+```
+
+The default language is English.
 
 ## Progressive Load Testing
 
@@ -101,38 +272,44 @@ Example:
 Library    RFLoadLibrary
 
 *** Test Cases ***
-Progressive Load Test
+MainJourney.ProgressiveLoadTest
     Run Load Test
-    ...    test=load.robot
-    ...    plan=2:5,5:5,10:5
+    ...    test=main.robot
+    ...    plan=5:2,10:5,20:10,30:5
     ...    rate=1
     ...    port=8089
+    ...    autostart=True
 ```
-
-The example plan defines three load stages:
-
-| Stage | Virtual users | Duration |
-|---|---:|---:|
-| 1 | 2 | 5 seconds |
-| 2 | 5 | 5 seconds |
-| 3 | 10 | 5 seconds |
 
 This allows you to observe how your application behaves as the number of concurrent browser users increases.
 
-## Configuration
+## Manual Load Test Execution
 
-The `Run Load Test` keyword supports the following arguments:
+RFLoadLibrary also supports manual load test execution through the dashboard.
 
-| Argument | Description | Default |
-|---|---|---|
-| `test` | Robot Framework test file to execute | Required |
-| `users` | Number of virtual users | `1` |
-| `duration` | Test duration | `1` |
-| `plan` | Progressive load plan | Empty |
-| `rate` | Execution rate | `1` |
-| `port` | Dashboard port | `8089` |
-| `open_browser` | Automatically open the dashboard | `True` |
-| `max_error_rate` | Maximum allowed error rate | `0` |
+Example:
+
+```robot
+*** Settings ***
+Library    RFLoadLibrary
+
+*** Test Cases ***
+MainJourney.ManualLoadTest
+    Run Load Test
+    ...    test=main.robot
+    ...    users=10
+    ...    duration=30
+    ...    port=8089
+    ...    autostart=False
+```
+
+With manual execution enabled, you can:
+
+1. Open the dashboard.
+2. Configure the load stages.
+3. Click **Start** to launch the test.
+4. Monitor execution metrics in real time.
+5. Click **Quit** to stop the execution.
 
 ## Command Line Usage
 
@@ -151,8 +328,8 @@ A typical project structure:
 ```text
 my-load-test/
 │
+├── main.robot
 ├── load.robot
-├── load_test.robot
 └── README.md
 ```
 
@@ -169,4 +346,3 @@ See [LICENSE.txt](LICENSE.txt) for details.
 **echberaal**
 
 GitHub: https://github.com/echberaal/RFLoadLibrary
-

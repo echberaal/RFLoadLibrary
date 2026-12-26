@@ -2,9 +2,10 @@
 Library    RFLoadLibrary
 
 *** Test Cases ***
-Test de charge
-    Run Load Test
-    ...    test=main.robot
-    ...    plan=2:10,5:10,10:10
+My Journey Load Test
+    Run Load Test    
+    ...    test=main.robot    
+    ...    users=10
+    ...    duration=60
     ...    rate=1
-    ...    max_error_rate=5
+    ...    port=8089

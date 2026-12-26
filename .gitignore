@@ -14,3 +14,4 @@ report.html
 rapports/
 .env
 EOF
+node_modules/

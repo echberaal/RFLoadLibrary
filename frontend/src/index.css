@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+:root{--background:#fff;--foreground:#09090b;--card:#fff;--popover:#fff;--primary:#18181b;--primary-foreground:#fafafa;--muted:#f4f4f5;--muted-foreground:#71717a;--accent:#f4f4f5;--border:#e4e4e7;--input:#e4e4e7;--ring:#a1a1aa;--destructive:#dc2626;--ok:#16a34a}
+@media(prefers-color-scheme:dark){:root{--background:#09090b;--foreground:#fafafa;--card:#09090b;--popover:#09090b;--primary:#fafafa;--primary-foreground:#18181b;--muted:#18181b;--muted-foreground:#a1a1aa;--accent:#27272a;--border:#27272a;--input:#27272a;--ring:#52525b;--destructive:#f87171;--ok:#4ade80}}
+@theme inline{--color-background:var(--background);--color-foreground:var(--foreground);--color-card:var(--card);--color-card-foreground:var(--foreground);--color-popover:var(--popover);--color-popover-foreground:var(--foreground);--color-primary:var(--primary);--color-primary-foreground:var(--primary-foreground);--color-muted:var(--muted);--color-muted-foreground:var(--muted-foreground);--color-accent:var(--accent);--color-accent-foreground:var(--foreground);--color-border:var(--border);--color-input:var(--input);--color-ring:var(--ring);--color-destructive:var(--destructive);--color-ok:var(--ok)}
+@layer base{*{border-color:var(--border)}}body{background:var(--background);color:var(--foreground);height:100vh;overflow:hidden}
+
+/* icônes animées : au repos pour l'état actif, au survol pour les actions */
+@keyframes bob{50%{transform:translateY(3px)}}@keyframes nudge{50%{transform:translateX(3px)}}@keyframes pop{50%{transform:scale(1.25)}}
+@keyframes wiggle{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}@keyframes glow{70%,100%{box-shadow:0 0 0 8px transparent}}
+svg.lucide{transition:transform .2s}
+:is(button,label,figure,p):hover svg.lucide:not(.animate-spin){animation:pop .6s ease}
+button:hover :is(.lucide-download,.lucide-arrow-down,.lucide-arrow-up,.lucide-arrow-up-down){animation:bob .8s infinite}
+button:hover :is(.lucide-play,.lucide-chevron-right){animation:nudge .8s infinite}
+button:hover :is(.lucide-trash-2,.lucide-languages){animation:wiggle .5s infinite}
+.start-btn{box-shadow:0 0 0 0 #16a34a33;animation:glow 1.6s infinite}.stop-btn{box-shadow:0 0 0 0 #dc262633;animation:glow 1.2s infinite}.stop-btn svg{animation:pop 1.2s infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
